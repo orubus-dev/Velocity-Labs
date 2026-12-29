@@ -559,21 +559,21 @@ footer{background:#1a5c1e;color:rgba(255,255,255,.85);padding:4rem 2rem 2rem}
       </div>
       <a href="https://wa.me/2348135019956?text=Hello%2C%20I'd%20like%20to%20make%20a%20reservation%20at%20The%20Emperor's%20Place%2C%20Victoria%20Island%20Lagos" class="btn-gold" target="_blank">📲 Book Instantly via WhatsApp</a>
     </div>
-    <div class="res-book-box">
+    <form class="res-book-box" id="reservation">
       <h3>Reserve a Table</h3>
       <p>Fill in your details and we'll confirm your booking promptly.</p>
-      <div class="form-group"><label>Full Name</label><input type="text" placeholder="Your full name"></div>
-      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08XXXXXXXXX"></div>
+      <div class="form-group"><label for="booking-text">Full Name</label><input required id="booking-text" type="text" placeholder="Your full name"></div>
+      <div class="form-group"><label for="booking-tel">Phone Number</label><input required id="booking-tel" type="tel" placeholder="08XXXXXXXXX"></div>
       <div class="form-row">
-        <div class="form-group"><label>Date</label><input type="date"></div>
-        <div class="form-group"><label>Time</label><input type="time"></div>
+        <div class="form-group"><label for="booking-date">Date</label><input required id="booking-date" type="date"></div>
+        <div class="form-group"><label for="booking-time">Time in Lagos</label><input required id="booking-time" type="time"></div>
       </div>
-      <div class="form-group"><label>Number of Guests</label>
-        <select><option>1 – 2 Guests</option><option>3 – 5 Guests</option><option>6 – 10 Guests</option><option>10+ Guests (Private Event)</option></select>
+      <div class="form-group"><label for="booking-guests">Number of Guests</label>
+        <select id="booking-guests"><option>1 – 2 Guests</option><option>3 – 5 Guests</option><option>6 – 10 Guests</option><option>10+ Guests (Private Event)</option></select>
       </div>
-      <div class="form-group"><label>Special Requests</label><textarea placeholder="Occasion, dietary needs, décor preferences…"></textarea></div>
-      <button class="btn-green" style="width:100%;justify-content:center;margin-top:.25rem" onclick="submitReservation()">Send Reservation Request →</button>
-    </div>
+      <div class="form-group"><label for="booking-notes">Special Requests</label><textarea id="booking-notes" placeholder="Occasion, dietary needs, décor preferences…"></textarea></div>
+      <button class="btn-green" style="width:100%;justify-content:center;margin-top:.25rem" type="submit">Review Request in WhatsApp →</button>
+    </form>
   </div>
   <div class="why-us-section">
     <h2 class="section-title" style="font-size:1.9rem;margin-bottom:2rem;text-align:center">Why Choose <em>Us</em></h2>
@@ -653,15 +653,28 @@ document.addEventListener('click',function(e){
   const btn=document.getElementById('hamburger');
   if(nav.classList.contains('open')&&!nav.contains(e.target)&&!btn.contains(e.target))closeMobile();
 });
-function submitReservation(){
+const reservation = document.getElementById('reservation');
+reservation.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  document.getElementById('booking-date').setCustomValidity('');
+});
+reservation.addEventListener('submit', event => {
+  event.preventDefault();
   const inputs=document.querySelectorAll('.res-book-box input,.res-book-box select,.res-book-box textarea');
-  const[name,phone,date,time,guests,notes]=[...inputs].map(i=>i.value||'Not provided');
+  const [name, phone, date, time, guests, notes] = [...inputs].map(input => input.value.trim());
+  const scheduled = Date.parse(date + 'T' + time + ':00+01:00'); // Lagos local time
+  if (!name) inputs[0].setCustomValidity('Enter your name.');
+  if (phone.replace(/\D/g, '').length < 7) inputs[1].setCustomValidity('Enter a valid phone number.');
+  if (!Number.isFinite(scheduled) || scheduled <= Date.now()) {
+    inputs[2].setCustomValidity('Choose a future date and time in Lagos.');
+  }
+  if (!reservation.reportValidity()) return;
   const msg=encodeURIComponent(
     `Hello, I'd like to make a reservation at The Emperor's Place, Victoria Island Lagos.\n\n`+
-    `Name: ${name}\nPhone: ${phone}\nDate: ${date}\nTime: ${time}\nGuests: ${guests}\nNotes: ${notes}`
+    `Name: ${name}\nPhone: ${phone}\nDate: ${date}\nTime: ${time}\nGuests: ${guests}\nNotes: ${notes || 'None'}`
   );
-  window.open(`https://wa.me/2348135019956?text=${msg}`,'_blank');
-}
+  window.open(`https://wa.me/2348135019956?text=${msg}`,'_blank','noopener,noreferrer');
+});
 </script>
 
 
